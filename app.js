@@ -14,6 +14,17 @@
   };
   const admin = () => state.role === 'admin';
   const say = (id,msg,type='') => { const el=$(id); if(el){el.textContent=msg;el.className='message '+type;} };
+
+  // توحيد اتجاه جميع شيتات Excel الصادرة من المنظومة إلى اليمين لليسار
+  function writeWorkbookRTL(xlsxLib, workbook, filename){
+    Object.values(workbook?.Sheets || {}).forEach(sheet => {
+      const views = Array.isArray(sheet['!views']) ? sheet['!views'] : [];
+      if(!views.length) views.push({});
+      views[0] = {...views[0], rightToLeft:true};
+      sheet['!views'] = views;
+    });
+    xlsxLib.writeFile(workbook, filename);
+  }
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const humanRole = r => ({admin:'مدير النظام',manager:'إدارة المدرسة',principal:'مدير المدرسة',viewer:'عرض فقط',employee:'موظف',pending:'بانتظار موافقة المدير'})[r] || r;
   function removeResultsSummaryButton(){
@@ -322,7 +333,7 @@
       const ws=XLSX.utils.json_to_sheet(rows,{header:['مسلسل','كود الطالبة','اسم الطالبة','الرقم القومي','وظيفة الوالد','العنوان','تليفون محمول','يوم الميلاد','شهر الميلاد','سنة الميلاد','محافظة الميلاد','السن - سنوات','السن - شهور','السن - أيام','اسم الأب كامل']});
       ws['!views']=[{rightToLeft:true}];ws['!cols']=[{wch:9},{wch:16},{wch:32},{wch:18},{wch:24},{wch:36},{wch:18},{wch:12},{wch:12},{wch:12},{wch:20},{wch:12},{wch:12},{wch:12},{wch:28}];
       const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'استمارات الصف الثالث');
-      XLSX.writeFile(wb,'استمارات_الصف_الثالث_'+formYear+'.xlsx');
+      writeWorkbookRTL(XLSX, wb,'استمارات_الصف_الثالث_'+formYear+'.xlsx');
       say('#thirdGradeFormsMsg','تم تجهيز الشيت بعدد '+rows.length+' طالبة، مع استخراج البيانات المتاحة من الرقم القومي والاسم.','success');
     }catch(err){say('#thirdGradeFormsMsg','تعذر تجهيز الشيت: '+(err?.message||String(err)),'error');}
     finally{btn.disabled=false;btn.textContent='تحميل شيت إكسل';}
@@ -498,7 +509,7 @@
       const rows=issued.codes.map((r,i)=>({'مسلسل':i+1,'اسم الطالبة':r.full_name,'الرقم القومي':String(r.national_id),'رمز الدخول':String(r.access_code)}));
       const ws=XLSX.utils.json_to_sheet(rows);ws['!views']=[{rightToLeft:true}];ws['!cols']=[{wch:10},{wch:32},{wch:20},{wch:16}];
       const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'رموز دخول الطالبات');
-      XLSX.writeFile(wb,'رموز_دخول_الطالبات_'+year.replace('/','-')+'.xlsx');
+      writeWorkbookRTL(XLSX, wb,'رموز_دخول_الطالبات_'+year.replace('/','-')+'.xlsx');
       msg.className='message success';msg.textContent='تم إصدار وتنزيل رموز الدخول لعدد '+issued.codes.length+' طالبة. كل رمز صالح لخمس مرات، وتم استبدال الرموز السابقة لهذا العام/الدور.';
     }catch(err){console.error('Issue saved exam access codes error:',err);msg.className='message error';msg.textContent='تعذر إصدار رموز الدخول: '+(err?.message||String(err));}
     finally{btn.disabled=false;btn.textContent=old;}
@@ -698,12 +709,12 @@
           XLSX.utils.book_append_sheet(wb,firstGradeWs,'الصف الأول');
           XLSX.utils.book_append_sheet(wb,secondGradeWs,'الصف الثاني');
           uploadedCodeSheets.forEach((s,i)=>XLSX.utils.book_append_sheet(wb,s.ws,(s.name||('شيت '+(i+1))).slice(0,22)+' - برموز'));
-          XLSX.writeFile(wb,'نتائج_نصف_العام_الصف_الأول_والثاني_'+year.replace('/','-')+'.xlsx');
+          writeWorkbookRTL(XLSX, wb,'نتائج_نصف_العام_الصف_الأول_والثاني_'+year.replace('/','-')+'.xlsx');
           codeFileNote=' تم تنزيل ملف Excel بنتائج الصفين، بالإضافة إلى نسخة من كل شيت رفعته حضرتك بعد إضافة عمود رمز الدخول فقط. كل رمز صالح لخمس مرات.';
         }else{
           XLSX.utils.book_append_sheet(wb,resultWs,'بيانات ودرجات الطالبات');
           uploadedCodeSheets.forEach((s,i)=>XLSX.utils.book_append_sheet(wb,s.ws,(s.name||('شيت '+(i+1))).slice(0,22)+' - برموز'));
-          XLSX.writeFile(wb,'بيانات_ودرجات_ورموز_الطالبات_'+year.replace('/','-')+'.xlsx');
+          writeWorkbookRTL(XLSX, wb,'بيانات_ودرجات_ورموز_الطالبات_'+year.replace('/','-')+'.xlsx');
           codeFileNote=' تم تنزيل ملف Excel يحتوي على بيانات النتائج، بالإضافة إلى نسخة من الشيت المرفوع بعد إضافة عمود رمز الدخول فقط. كل رمز صالح لخمس مرات.';
         }
       }catch(codeErr){console.error('Issue student access codes error:',codeErr);codeFileNote=' تم حفظ النتائج، لكن تعذر إصدار ملف رموز الدخول: '+(codeErr?.message||String(codeErr))+'.';}
@@ -739,7 +750,7 @@
     const wb=XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb,makeSheet('الأول'),'الصف الأول');
     XLSX.utils.book_append_sheet(wb,makeSheet('الثاني'),'الصف الثاني');
-    XLSX.writeFile(wb,state.examMode==='half_year'?'نتيجة_الفصل_الدراسي_الأول_الصف_الأول_والثاني.xlsx':'نموذج_نتائج_الامتحانات_الصف_الأول_والثاني.xlsx');
+    writeWorkbookRTL(XLSX, wb,state.examMode==='half_year'?'نتيجة_الفصل_الدراسي_الأول_الصف_الأول_والثاني.xlsx':'نموذج_نتائج_الامتحانات_الصف_الأول_والثاني.xlsx');
   }
   async function downloadExamSummaryTemplate(){
     if(typeof XLSX==='undefined'){window.alert('مكتبة Excel غير متاحة.');return;}
@@ -762,7 +773,7 @@
     const wb=XLSX.utils.book_new();
     const halfYear = state.examMode === 'half_year';
     XLSX.utils.book_append_sheet(wb,ws,halfYear?'نتيجة الصف الأول والثاني':'ملخص النتائج');
-    XLSX.writeFile(wb,halfYear?'نتيجة_الصف_الأول_والثاني.xlsx':'شيت_ملخص_النتائج_والتوقيعات.xlsx');
+    writeWorkbookRTL(XLSX, wb,halfYear?'نتيجة_الصف_الأول_والثاني.xlsx':'شيت_ملخص_النتائج_والتوقيعات.xlsx');
     say('#examImportMsg',students.length?'تم تنزيل الملخص بمواد الدور الثاني للطالبات المستحقات فقط.':'لا توجد طالبات مسجلات لهن مواد دور ثانٍ في نتائج الدور الأول لهذا العام.','success');
   }
   async function exportExamResults(){
@@ -771,7 +782,7 @@
     const {data,error}=await state.client.from('exam_results').select('*').eq('academic_year',year).eq('exam_round',round).order('full_name').limit(5000);
     if(error){say('#sectionMsg','تعذر تصدير النتائج: '+error.message,'error');return;}
     const rows=(data||[]).map(r=>({'الرقم القومي':r.national_id,'اسم الطالبة':r.full_name,'الصف':r.grade,'الفصل':r.section,'التخصص':r.specialization,'المواد والدرجات':Object.entries(r.subjects||{}).map(([k,v])=>k+': '+v).join(' | '),'المجموع':r.total,'النهاية العظمى':r.max_total,'النسبة المئوية':r.percentage,'النتيجة':r.result_status,'مواد الدور الثاني':Array.isArray(r.failed_subjects)?r.failed_subjects.join('، '):(r.failed_subjects??r.subjects_failed??r.failing_subjects??''),'رئيس الكنترول':r.controller_name,'مدير المدرسة':r.principal_name,'العام الدراسي':r.academic_year,'الدور':r.exam_round}));
-    const ws=XLSX.utils.json_to_sheet(rows);ws['!views']=[{rightToLeft:true}];const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'نتائج الامتحانات');XLSX.writeFile(wb,'نتائج_الامتحانات_'+year.replace('/','-')+'.xlsx');
+    const ws=XLSX.utils.json_to_sheet(rows);ws['!views']=[{rightToLeft:true}];const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'نتائج الامتحانات');writeWorkbookRTL(XLSX, wb,'نتائج_الامتحانات_'+year.replace('/','-')+'.xlsx');
   }
   function updateHomeTiles(){ document.querySelectorAll('#homeTabs [data-home-section]').forEach(tile=>{ if(tile.dataset.initiallyHidden===undefined)tile.dataset.initiallyHidden=tile.classList.contains('hidden')?'1':'0'; const key=tile.dataset.homeSection; const hideForPublic=!admin()&&key!=='half_year_results'; const hideByDesign=admin()&&tile.dataset.initiallyHidden==='1'; const hideByPermission=admin()&&['export','students','third_grade_forms'].includes(key)&&!admin(); tile.classList.toggle('hidden',hideForPublic||hideByDesign||hideByPermission); }); }
   function allowedSections(){ if(admin())return [...Object.keys(sections),'national_ids','users']; if(state.role==='employee')return ['employees','leaves','training_courses']; return []; }
@@ -904,7 +915,7 @@
         window.XLSX.utils.book_append_sheet(wb,ws,'إدارة المستخدمين');
       }
       const stamp=new Date().toISOString().slice(0,10);
-      window.XLSX.writeFile(wb,'تقارير_مدرسة_الدلنجات_'+stamp+'.xlsx');
+      writeWorkbookRTL(window.XLSX, wb,'تقارير_مدرسة_الدلنجات_'+stamp+'.xlsx');
       say('#exportMsg','تم تصدير القسم المحدد إلى ملف Excel.','success');
     }catch(err){
       console.error('Excel export error:',err);
@@ -1098,7 +1109,7 @@
   function admissionsExcelDownload(rows,sheetName,fileName){
     if(typeof XLSX==='undefined')throw new Error('مكتبة Excel غير متاحة. حدّث الصفحة وحاول مرة أخرى.');
     const ws=XLSX.utils.json_to_sheet(rows);ws['!views']=[{rightToLeft:true}];
-    const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,sheetName.slice(0,31));XLSX.writeFile(wb,fileName);
+    const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,sheetName.slice(0,31));writeWorkbookRTL(XLSX, wb,fileName);
   }
   async function exportAdmissionsStudents(){
     if(!admin())return;
@@ -1128,7 +1139,7 @@
         const out=list.map((r,i)=>({'مسلسل':i+1,'اسم الطالبة':r.full_name||'','الرقم القومي':r.national_id||'','المجموع':r.total_score??'','العام الدراسي':r.academic_year||year,'التخصص':r.specialization||'','الفصل':r.section||''}));
         const ws=XLSX.utils.json_to_sheet(out);ws['!views']=[{rightToLeft:true}];XLSX.utils.book_append_sheet(wb,ws,key.slice(0,31));
       }
-      XLSX.writeFile(wb,'قوائم_الفصول_بعد_التوزيع_'+year.replace('/','-')+'.xlsx');
+      writeWorkbookRTL(XLSX, wb,'قوائم_الفصول_بعد_التوزيع_'+year.replace('/','-')+'.xlsx');
       say('#admissionsSettingsMsg','تم استخراج قوائم الفصول لعدد '+assigned.length+' طالبة في '+groups.size+' فصل.','success');
     }catch(err){say('#admissionsSettingsMsg','تعذر استخراج قوائم الفصول: '+(err?.message||String(err)),'error');}
     finally{btn.disabled=false;}
@@ -1197,7 +1208,7 @@
         const sheet=XLSX.utils.json_to_sheet(rows,{header:['مسلسل','الرقم القومي','رمز التفعيل']});
         sheet['!cols']=[{wch:10},{wch:20},{wch:16}];
         const book=XLSX.utils.book_new();XLSX.utils.book_append_sheet(book,sheet,'رموز التفعيل');
-        XLSX.writeFile(book,'رموز_تفعيل_الموظفين.xlsx');
+        writeWorkbookRTL(XLSX, book,'رموز_تفعيل_الموظفين.xlsx');
         out.textContent='تم إصدار '+result.codes.length+' رمزًا وتنزيل ملف Excel. صلاحية الرموز 7 أيام، وكل رمز يُستخدم مرة واحدة. احفظ الملف في مكان آمن وسلّم كل رمز لصاحبه فقط.';
       }else{
         out.textContent='لا توجد حسابات جديدة جاهزة لإصدار رموز لها. أضف الأرقام القومية أولًا وتأكد أن الحسابات لم تُفعّل من قبل.';
