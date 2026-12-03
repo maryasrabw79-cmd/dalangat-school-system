@@ -600,3 +600,25 @@ body:has(#supportView:not(.hidden)) .container{max-width:none;margin:0;padding:0
 
 /* كشف 12: إعدادات واجهة الإدارة */
 #thirdGradeFormsView .third-grade-report-buttons button{min-height:44px}
+
+
+/* Wide, premium first-semester results tile for public home screen */
+.home-tabs .half-year-result-tile{
+  grid-column:1 / -1!important;width:100%!important;min-height:150px!important;max-width:none!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:10px!important;padding:22px clamp(14px,3vw,34px)!important;border:4px solid #ffd84d!important;
+  border-radius:18px!important;outline:2px solid #fff1a6!important;outline-offset:2px!important;color:#fff!important;
+  background:linear-gradient(125deg,#0755a5 0%,#247fc4 38%,#d98bb8 100%)!important;
+  box-shadow:inset 0 4px 3px #ffffff8c,inset 0 -8px 0 #073b75,0 8px 0 #a87916,0 15px 24px #102d5060!important;
+  text-shadow:0 2px 3px #173451!important;text-align:center!important;white-space:normal!important;
+}
+.home-tabs .half-year-result-tile:hover{transform:translateY(-3px)!important;filter:brightness(1.07)!important;box-shadow:inset 0 4px 3px #ffffff9c,0 11px 0 #a87916,0 19px 28px #102d5066!important;}
+.home-tabs .half-year-result-tile:active{transform:translateY(5px)!important;box-shadow:inset 0 3px 2px #ffffff70,0 3px 0 #a87916,0 7px 12px #102d5040!important;}
+.half-year-result-title{display:block;font-size:clamp(19px,2.5vw,30px);line-height:1.65;font-weight:900;}
+.half-year-result-wish{display:block;font-size:clamp(15px,1.8vw,22px);line-height:1.6;font-weight:800;color:#fff8d9;}
+@media(max-width:900px){.home-tabs .half-year-result-tile{min-height:138px!important;}}
+@media(max-width:560px){
+ .home-tabs .half-year-result-tile{grid-column:1 / -1!important;min-height:130px!important;padding:18px 12px!important;border-width:3px!important;border-radius:15px!important;}
+ .half-year-result-title{font-size:18px;line-height:1.7;}
+ .half-year-result-wish{font-size:14px;line-height:1.7;}
+}
