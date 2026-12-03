@@ -490,7 +490,7 @@
     $('#homeView').classList.add('hidden');$('#loginView').classList.add('hidden');$('#appView').classList.remove('hidden');$('#logoutBtn').classList.remove('hidden');
     $('#exportView').classList.add('hidden');$('#dataView').classList.remove('hidden');$('#dataView').classList.add('exam-admin-view');$('#tabs').classList.add('hidden');$('#refreshBtn').classList.add('hidden');
     $('#sectionTitle').textContent=state.examMode==='half_year'?'نتيجة نصف العام':'نتيجة آخر العام';$('#sectionDesc').textContent='نزّل نموذج Excel الذي يحتوي على شيتين للصف الأول والصف الثاني، أدخل الدرجات ثم ارفع الملف نفسه. بعد الحفظ سيصدر ملف رموز الدخول.';
-    $('#formHost').innerHTML='<div class="exam-import-panel"><div class="form-grid"><label>العام الدراسي<input id="examAcademicYear" type="text" value="2026/2027" required></label><label>الدور / الفصل الامتحاني<select id="examRound"><option>الدور الأول</option><option>الدور الثاني</option><option>الفصل الدراسي الأول</option><option>الفصل الدراسي الثاني</option><option>امتحان آخر</option></select></label><label>ملف Excel (.xlsx أو .xls)<input id="examExcelFile" type="file" accept=".xlsx,.xls,.csv" required></label></div><p>بعد الحفظ سيُنزَّل ملف Excel منفصل يحتوي على مسلسل واسم الطالبة والرقم القومي ورمز دخول عشوائي صالح لخمس مرات.</p><div class="form-actions"><button id="examTemplateBtn" type="button" class="secondary">'+(state.examMode==='half_year'?'نتيجة الصف الأول والثاني':'تنزيل نموذج Excel')+'</button><button id="examImportBtn" type="button">رفع الشيت وإصدار رموز الدخول</button><button id="examIssueCodesBtn" type="button" class="secondary">إصدار رموز للنتائج المحفوظة</button><button id="examClearPreviousBtn" type="button" class="secondary">مسح الشيتات السابقة</button></div><div id="examImportMsg" class="message" aria-live="polite"></div></div>';
+    $('#formHost').innerHTML='<div class="exam-import-panel"><div class="form-grid"><label>العام الدراسي<input id="examAcademicYear" type="text" value="2026/2027" required></label><label>الدور / الفصل الامتحاني<select id="examRound"><option>الدور الأول</option><option>الدور الثاني</option><option>الفصل الدراسي الأول</option><option>الفصل الدراسي الثاني</option><option>امتحان آخر</option></select></label><label>ملف Excel (.xlsx أو .xls)<input id="examExcelFile" type="file" accept=".xlsx,.xls,.csv" required></label></div><p>بعد الحفظ سيُنزَّل ملف Excel منفصل يحتوي على مسلسل واسم الطالبة والرقم القومي ورمز دخول عشوائي صالح ل10 مرات.</p><div class="form-actions"><button id="examTemplateBtn" type="button" class="secondary">'+(state.examMode==='half_year'?'نتيجة الصف الأول والثاني':'تنزيل نموذج Excel')+'</button><button id="examImportBtn" type="button">رفع الشيت وإصدار رموز الدخول</button><button id="examIssueCodesBtn" type="button" class="secondary">إصدار رموز للنتائج المحفوظة</button><button id="examClearPreviousBtn" type="button" class="secondary">مسح الشيتات السابقة</button></div><div id="examImportMsg" class="message" aria-live="polite"></div></div>';
     $('#tableHead').innerHTML='';$('#tableBody').innerHTML='';$('#sectionMsg').textContent='';
     if(state.examMode==='half_year'){$('#examRound').innerHTML='<option>الفصل الدراسي الأول</option>';$('#examRound').value='الفصل الدراسي الأول';}
     $('#examTemplateBtn').addEventListener('click',downloadExamTemplate);$('#examImportBtn').addEventListener('click',importExamWorkbook);$('#examIssueCodesBtn').addEventListener('click',issueExamCodesFromSavedResults);$('#examClearPreviousBtn').addEventListener('click',clearPreviousExamSheets);
@@ -510,7 +510,7 @@
       const ws=XLSX.utils.json_to_sheet(rows);ws['!views']=[{rightToLeft:true}];ws['!cols']=[{wch:10},{wch:32},{wch:20},{wch:16}];
       const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'رموز دخول الطالبات');
       writeWorkbookRTL(XLSX, wb,'رموز_دخول_الطالبات_'+year.replace('/','-')+'.xlsx');
-      msg.className='message success';msg.textContent='تم إصدار وتنزيل رموز الدخول لعدد '+issued.codes.length+' طالبة. كل رمز صالح لخمس مرات، وتم استبدال الرموز السابقة لهذا العام/الدور.';
+      msg.className='message success';msg.textContent='تم إصدار وتنزيل رموز الدخول لعدد '+issued.codes.length+' طالبة. كل رمز صالح ل10 مرات، وتم استبدال الرموز السابقة لهذا العام/الدور.';
     }catch(err){console.error('Issue saved exam access codes error:',err);msg.className='message error';msg.textContent='تعذر إصدار رموز الدخول: '+(err?.message||String(err));}
     finally{btn.disabled=false;btn.textContent=old;}
   }
@@ -710,12 +710,12 @@
           XLSX.utils.book_append_sheet(wb,secondGradeWs,'الصف الثاني');
           uploadedCodeSheets.forEach((s,i)=>XLSX.utils.book_append_sheet(wb,s.ws,(s.name||('شيت '+(i+1))).slice(0,22)+' - برموز'));
           writeWorkbookRTL(XLSX, wb,'نتائج_نصف_العام_الصف_الأول_والثاني_'+year.replace('/','-')+'.xlsx');
-          codeFileNote=' تم تنزيل ملف Excel بنتائج الصفين، بالإضافة إلى نسخة من كل شيت رفعته حضرتك بعد إضافة عمود رمز الدخول فقط. كل رمز صالح لخمس مرات.';
+          codeFileNote=' تم تنزيل ملف Excel بنتائج الصفين، بالإضافة إلى نسخة من كل شيت رفعته حضرتك بعد إضافة عمود رمز الدخول فقط. كل رمز صالح ل10 مرات.';
         }else{
           XLSX.utils.book_append_sheet(wb,resultWs,'بيانات ودرجات الطالبات');
           uploadedCodeSheets.forEach((s,i)=>XLSX.utils.book_append_sheet(wb,s.ws,(s.name||('شيت '+(i+1))).slice(0,22)+' - برموز'));
           writeWorkbookRTL(XLSX, wb,'بيانات_ودرجات_ورموز_الطالبات_'+year.replace('/','-')+'.xlsx');
-          codeFileNote=' تم تنزيل ملف Excel يحتوي على بيانات النتائج، بالإضافة إلى نسخة من الشيت المرفوع بعد إضافة عمود رمز الدخول فقط. كل رمز صالح لخمس مرات.';
+          codeFileNote=' تم تنزيل ملف Excel يحتوي على بيانات النتائج، بالإضافة إلى نسخة من الشيت المرفوع بعد إضافة عمود رمز الدخول فقط. كل رمز صالح ل10 مرات.';
         }
       }catch(codeErr){console.error('Issue student access codes error:',codeErr);codeFileNote=' تم حفظ النتائج، لكن تعذر إصدار ملف رموز الدخول: '+(codeErr?.message||String(codeErr))+'.';}
       msg.className='message '+(errors.length?'error':'success');msg.textContent='تم حفظ/تحديث '+saved+' نتيجة من ملف «'+file.name+'». '+(errors.length?'تم تجاوز '+errors.length+' صف غير صالح. أول الملاحظات: '+errors.slice(0,5).join(' | '):'لم توجد أخطاء في الصفوف.')+codeFileNote;
