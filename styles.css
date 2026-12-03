@@ -622,3 +622,30 @@ body:has(#supportView:not(.hidden)) .container{max-width:none;margin:0;padding:0
  .half-year-result-title{font-size:18px;line-height:1.7;}
  .half-year-result-wish{font-size:14px;line-height:1.7;}
 }
+
+
+/* Final override: make the half-year results button span the full available home area */
+#homeTabs.home-tabs{width:100%!important;max-width:none!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;}
+#homeTabs.home-tabs>button.half-year-result-tile{
+  grid-column:1 / -1!important;grid-row:auto!important;
+  width:100%!important;min-width:0!important;max-width:none!important;
+  min-height:190px!important;height:auto!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:14px!important;padding:30px 24px!important;margin:0!important;
+  border:5px solid #ffdf32!important;border-radius:22px!important;
+  outline:2px solid #fff3a6!important;outline-offset:2px!important;
+  background:linear-gradient(120deg,#064b9b 0%,#1687d2 48%,#df91bf 100%)!important;
+  color:#fff!important;
+  box-shadow:inset 0 5px 5px #ffffffa8,inset 0 -9px 0 #06366e,0 9px 0 #a77b00,0 17px 28px #102d5060!important;
+  text-align:center!important;white-space:normal!important;
+}
+#homeTabs.home-tabs>button.half-year-result-tile:hover{transform:translateY(-3px)!important;filter:brightness(1.08)!important;}
+#homeTabs.home-tabs>button.half-year-result-tile:active{transform:translateY(5px)!important;}
+#homeTabs .half-year-result-title{display:block!important;width:100%;font-size:clamp(22px,3vw,34px)!important;line-height:1.55!important;font-weight:900!important;color:#fff!important;}
+#homeTabs .half-year-result-wish{display:block!important;width:100%;font-size:clamp(17px,2vw,23px)!important;line-height:1.55!important;font-weight:800!important;color:#fff9df!important;}
+@media(max-width:760px){
+ #homeTabs.home-tabs{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+ #homeTabs.home-tabs>button.half-year-result-tile{grid-column:1 / -1!important;min-height:160px!important;padding:22px 14px!important;border-width:4px!important;}
+ #homeTabs .half-year-result-title{font-size:clamp(19px,4.5vw,25px)!important;}
+ #homeTabs .half-year-result-wish{font-size:clamp(15px,3.5vw,19px)!important;}
+}
