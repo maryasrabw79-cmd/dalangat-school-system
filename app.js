@@ -40,10 +40,6 @@
       window.__removeResultsSummaryObserver.observe(document.body, {childList:true,subtree:true});
     }
   }
-  function isHalfYearResultShortcut(){
-    try{return new URLSearchParams(window.location.search).get('result')==='half-year';}
-    catch(_){return false;}
-  }
   async function init(){
     removeResultsSummaryButton();
     if(!window.supabase || !cfg.supabaseUrl || !cfg.supabaseAnonKey || cfg.supabaseUrl.includes('YOUR-PROJECT')){
@@ -73,7 +69,7 @@
     $('#homeTabs').querySelectorAll('[data-home-section]').forEach(b=>{b.addEventListener('click',async(e)=>{e.preventDefault();const key=b.dataset.homeSection;try{await openHomeSelection(key);}catch(err){console.error('Home tile error ('+key+'):',err);window.alert('تعذر فتح القسم. حدّث الصفحة، وإذا استمرت المشكلة أرسل لي نص الخطأ: '+(err?.message||String(err)));}});});
     $('#homeBtn').addEventListener('click',()=>{if($('#thirdGradeFormsView')&&!$('#thirdGradeFormsView').classList.contains('hidden'))$('#thirdGradeFormsView').classList.add('hidden');});
     state.client.auth.onAuthStateChange((_event,session)=>{ if(session?.user){ state.user=session.user; setTimeout(loadProfile,0); } else { state.user=null; state.profile=null; showLogin(); }});
-    const {data:{session}}=await state.client.auth.getSession(); if(session?.user){state.user=session.user;await loadProfile();} else if(isHalfYearResultShortcut()) showStudentResultsLogin('half_year'); else showHome();
+    const {data:{session}}=await state.client.auth.getSession(); if(session?.user){state.user=session.user;await loadProfile();} else showHome();
   }
   function showHome(){ $('#supportView').classList.add('hidden'); if($('#libraryView'))$('#libraryView').classList.add('hidden'); closeLibraryReader(); hideStudentResultViews(); $('#homeView').classList.remove('hidden'); $('#loginView').classList.add('hidden'); $('#registerView').classList.add('hidden'); $('#appView').classList.add('hidden'); updateHomeTiles(); $('#logoutBtn').classList.toggle('hidden',!admin()); $('#homeBtn').classList.toggle('hidden',!admin()); if($('#managerLoginBtn'))$('#managerLoginBtn').classList.toggle('hidden',admin()); }
   function showLogin(){ document.querySelectorAll('#homeTabs [data-home-section="students"], #homeTabs [data-home-section="third_grade_forms"]').forEach(tile=>tile.classList.add('hidden')); hideStudentResultViews(); $('#homeView').classList.add('hidden'); $('#registerView').classList.add('hidden'); $('#loginView').classList.remove('hidden'); $('#appView').classList.add('hidden'); $('#logoutBtn').classList.add('hidden'); $('#homeBtn').classList.remove('hidden'); }
@@ -484,7 +480,7 @@
       say('#loginMsg','حسابك مسجل بنجاح لكنه ينتظر موافقة مدير النظام. ستتمكن من الدخول بعد اعتماد الحساب.','error');
       return;
     }
-    if(!admin()){ if(isHalfYearResultShortcut()) showStudentResultsLogin('half_year'); else showHome(); return; }
+    if(!admin()){ showHome(); return; }
     $('#loginView').classList.add('hidden');$('#appView').classList.remove('hidden');$('#logoutBtn').classList.remove('hidden');$('#homeBtn').classList.remove('hidden');$('#welcomeTitle').textContent='أهلًا بك في منظومة المدرسة';$('#roleLabel').textContent='صلاحيتك: '+humanRole(state.role);
     renderTabs(); updateHomeTiles(); await loadStats(); const requested=state.pendingAction; state.pendingAction=null; if(requested==='export'){showExportOptions();return;} if(requested==='exam_results'){await openExamResults();return;} if(requested==='library'){await openLibrary();return;} if(requested&&requested!=='users'&&sections[requested]&&allowedSections().includes(requested))state.section=requested; else if(requested==='users'&&admin())state.section='users'; if(!allowedSections().includes(state.section))state.section=allowedSections()[0]||'employees'; renderTabs(); $('#exportView').classList.add('hidden'); $('#dataView').classList.remove('hidden'); await loadSection(state.section);
   }
